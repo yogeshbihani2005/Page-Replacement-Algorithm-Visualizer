@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Page Replacement Algorithm Visualizer</title>
+    <link rel="stylesheet" href="style4.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Page Replacement Algorithm Visualizer</h1>
+            <p class="subtitle">Visualize and compare LRU, FIFO, and LFU algorithms</p>
+        </header>
+        
+        <div class="input-section">
+            <div class="input-group">
+                <label for="referenceString">Reference String (comma or space separated):</label>
+                <input type="text" id="referenceString" placeholder="e.g., 7 0 1 2 0 3 0 4 2 3 0 3 2 1 2 0 1 7 0 1" value="7 0 1 2 0 3 0 4 2 3 0 3 2 1 2 0 1 7 0 1">
+            </div>
+            
+            <div class="input-group">
+                <label for="frameSize">Frame Size:</label>
+                <input type="number" id="frameSize" min="1" max="10" value="3">
+            </div>
+            <div class="algorithm-selector">
+                <label>Select Algorithms:</label>
+                <div class="checkbox-group">
+                    <label><input type="checkbox" id="lruCheckbox" checked> LRU</label>
+                    <label><input type="checkbox" id="fifoCheckbox" checked> FIFO</label>
+                    <label><input type="checkbox" id="lfuCheckbox" checked> LFU</label>
+                </div>
+            </div>
+            
+            <div class="button-group">
+                <button id="visualizeBtn" class="primary-btn"><i class="fas fa-play"></i> Visualize</button>
+                <button id="stepBtn" class="secondary-btn" disabled><i class="fas fa-step-forward"></i> Step by Step</button>
+                <button id="resetBtn" class="danger-btn"><i class="fas fa-redo"></i> Reset</button>
+                <button id="compareBtn" class="compare-btn"><i class="fas fa-chart-bar"></i> Compare</button>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <div class="speed-control">
+                <label for="animationSpeed">Animation Speed:</label>
+                <input type="range" id="animationSpeed" min="1" max="10" value="5">
+                <span id="speedValue">Medium</span>
+            </div>
+        </div>
+        
+        <div class="results-section">
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="lru">LRU</button>
+                <button class="tab-btn" data-tab="fifo">FIFO</button>
+                <button class="tab-btn" data-tab="lfu">LFU</button>
+                <button class="tab-btn" data-tab="comparison">Comparison</button>
+            </div>
+            
+            <div class="tab-content active" id="lru-tab">
+                <div class="algorithm-results">
+                    <h2>LRU Algorithm Results</h2>
+                    <div class="stats">
+                        <div class="stat-card">
+                            <div class="stat-value" id="lruHits">0</div>
+                            <div class="stat-label">Hits</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="lruFaults">0</div>
+                            <div class="stat-label">Page Faults</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="lruHitRate">0%</div>
+                            <div class="stat-label">Hit Rate</div>
+                        </div>
+                    </div>
+                    
+                    <div class="visualization">
+                        <div id="lruMatrixContainer" class="matrix-container"></div>
+                        <div id="lruStackContainer" class="stack-container">
+                            <h3>LRU Stack</h3>
+                            <div id="lruStack" class="stack"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="fifo-tab">
+                <div class="algorithm-results">
+                    <h2>FIFO Algorithm Results</h2>
+                    <div class="stats">
+                        <div class="stat-card">
+                            <div class="stat-value" id="fifoHits">0</div>
+                            <div class="stat-label">Hits</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="fifoFaults">0</div>
+                            <div class="stat-label">Page Faults</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="fifoHitRate">0%</div>
+                            <div class="stat-label">Hit Rate</div>
+                        </div>
+                    </div>
+                    
+                    <div class="visualization">
+                        <div id="fifoMatrixContainer" class="matrix-container"></div>
+                        <div id="fifoQueueContainer" class="stack-container">
+                            <h3>FIFO Queue</h3>
+                            <div id="fifoQueue" class="stack"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="lfu-tab">
+                <div class="algorithm-results">
+                    <h2>LFU Algorithm Results</h2>
+                    <div class="stats">
+                        <div class="stat-card">
+                            <div class="stat-value" id="lfuHits">0</div>
+                            <div class="stat-label">Hits</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="lfuFaults">0</div>
+                            <div class="stat-label">Page Faults</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="lfuHitRate">0%</div>
+                            <div class="stat-label">Hit Rate</div>
+                        </div>
+                    </div>
+                    
+                    <div class="visualization">
+                        <div id="lfuMatrixContainer" class="matrix-container"></div>
+                        <div id="lfuFreqContainer" class="stack-container">
+                            <h3>Page Frequencies</h3>
+                            <div id="lfuFrequencies" class="frequency-container"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="comparison-tab">
+                <div class="comparison-results">
+                    <h2>Algorithm Comparison</h2>
+                    <div class="comparison-stats">
+                        <table id="comparisonTable">
+                            <thead>
+                                <tr>
+                                    <th>Algorithm</th>
+                                    <th>Hits</th>
+                                    <th>Page Faults</th>
+                                    <th>Hit Rate</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr id="lruComparisonRow">
+                                    <td>LRU</td>
+                                    <td>0</td>
+                                    <td>0</td>
+                                    <td>0%</td>
+                                </tr>
+                                <tr id="fifoComparisonRow">
+                                    <td>FIFO</td>
+                                    <td>0</td>
+                                    <td>0</td>
+                                    <td>0%</td>
+                                </tr>
+                                <tr id="lfuComparisonRow">
+                                    <td>LFU</td>
+                                    <td>0</td>
+                                    <td>0</td>
+                                    <td>0%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="helpModal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>About Page Replacement Algorithms</h2>
+            <div class="algorithm-info">
+                <h3>LRU (Least Recently Used)</h3>
+                <p>Replaces the page that hasn't been used for the longest period of time. Tracks page usage over time.</p>
+                
+                <h3>FIFO (First In First Out)</h3>
+                <p>Replaces the oldest page in memory, regardless of how often it's been used. Uses a simple queue structure.</p>
+                
+                <h3>LFU (Least Frequently Used)</h3>
+                <p>Replaces the page that has been used least frequently. Counts how often each page has been referenced.</p>
+            </div>
+            
+            <h3>How to use this visualizer:</h3>
+            <ol>
+                <li>Enter your reference string (comma or space separated numbers)</li>
+                <li>Set the frame size (number of available page frames)</li>
+                <li>Select which algorithms to visualize</li>
+                <li>Click "Visualize" to see the complete visualization</li>
+                <li>Use "Step by Step" to see the process incrementally</li>
+                <li>Click "Compare" to see performance comparison</li>
+                <li>Adjust animation speed as needed</li>
+            </ol>
+            
+            <div class="legend">
+                <h3>Visualization Legend:</h3>
+                <div class="legend-item">
+                    <div class="color-box hit"></div>
+                    <span>Page Hit (page already in memory)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="color-box fault"></div>
+                    <span>Page Fault (page not in memory)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="color-box replaced"></div>
+                    <span>Replaced Page</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <button id="helpBtn" class="help-btn"><i class="fas fa-question-circle"></i> Help</button>
+    
+    <script src="script4.js"></script>
+</body>
+</html>
